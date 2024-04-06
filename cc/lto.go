@@ -108,11 +108,15 @@ func (lto *lto) flags(ctx ModuleContext, flags Flags) Flags {
 
 	if lto.Properties.LtoEnabled {
 		ltoCFlags := []string{"-flto=thin", "-fsplit-lto-unit"}
+		var ltoCOnlyFlags []string
 		var ltoLdFlags []string
 
 		// Do not perform costly LTO optimizations for Eng builds.
 		if Bool(lto.Properties.Lto_O0) || ctx.Config().Eng() {
 			ltoLdFlags = append(ltoLdFlags, "-Wl,--lto-O0")
+		} else if lto.ThinLTO() {
+			ltoLdFlags = append(ltoLdFlags, "-Wl,--lto-O3")
+			ltoCOnlyFlags = append(ltoCOnlyFlags, "-O3")
 		}
 
 		if Bool(lto.Properties.Whole_program_vtables) {
@@ -160,6 +164,7 @@ func (lto *lto) flags(ctx ModuleContext, flags Flags) Flags {
 		flags.Local.AsFlags = flags.Local.AsFlags.AppendNoDeps(ltoCFlags...)
 		flags.Local.LdFlags = flags.Local.LdFlags.AppendNoDeps(ltoCFlags...)
 		flags.Local.LdFlags = flags.Local.LdFlags.AppendNoDeps(ltoLdFlags...)
+		flags.Local.CFlags = flags.Local.CFlags.AppendNoDeps(ltoCOnlyFlags...)
 	}
 	return flags
 }
