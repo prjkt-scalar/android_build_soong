@@ -101,6 +101,10 @@ func (afdo *afdo) flags(ctx ModuleContext, flags Flags) Flags {
 		// TODO(b/266595187): Remove the following feature once it is enabled in LLVM by default.
 		flags.Local.CFlags = flags.Local.CFlags.PrependNoDeps("-mllvm", "-improved-fs-discriminator=true")
 		flags.Local.LdFlags = flags.Local.LdFlags.PrependNoDeps("-Wl,-mllvm,-improved-fs-discriminator=true")
+		// Given AFDO'd modules are performance sensitive, further optimize them
+		flags.Local.CFlags = flags.Local.CFlags.PrependNoDeps("-O3")
+		flags.Local.LdFlags = flags.Local.LdFlags.PrependNoDeps("-Wl,-O3")
+		flags.Local.LdFlags = flags.Local.LdFlags.PrependNoDeps("-Wl,--lto-O3")
 	}
 	if fdoProfileInfo, ok := getFdoProfileInfoFromDep(ctx); ok && fdoProfileInfo.Path != nil {
 		fdoProfilePath := fdoProfileInfo.Path
